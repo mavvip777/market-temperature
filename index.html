@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>시장의 온도 | Market Temperature</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #131722;
+      --card-hover: #1a2030;
+      --border: #242b3d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --up: #ef4444;       /* 한국식 기본: 상승 빨강 */
+      --down: #3b82f6;     /* 한국식 기본: 하락 파랑 */
+      --up-bg: rgba(239, 68, 68, 0.14);
+      --down-bg: rgba(59, 130, 246, 0.14);
+      --ma20: #f59e0b;
+      --ma60: #a855f7;
+    }
+
+    body.us-colors {
+      --up: #22c55e;       /* 미국식: 상승 초록 */
+      --down: #ef4444;     /* 미국식: 하락 빨강 */
+      --up-bg: rgba(34, 197, 94, 0.14);
+      --down-bg: rgba(239, 68, 68, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      line-height: 1.45;
+      padding: 20px 16px 60px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* 헤더 */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-area h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-area .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn:hover { background: var(--card-hover); }
+
+    /* 요약 바 */
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+    }
+
+    .summary-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* 차트 그리드 */
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 24px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+
+    .card:hover {
+      background: var(--card-hover);
+      border-color: #3b4764;
+      transform: translateY(-2px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .ticker-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .ticker-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .price-box {
+      text-align: right;
+    }
+
+    .price {
+      font-weight: 700;
+      font-size: 0.98rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .change {
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    .flat { color: var(--muted); }
+
+    .rsi-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 5px;
+      background: #1f2636;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .rsi-tag.oversold {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+
+    .rsi-tag.overbought {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+
+    .mini-canvas {
+      width: 100%;
+      height: 145px;
+      display: block;
+    }
+
+    /* 5영업일 표 */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    th {
+      background: #10141e;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    th:hover { color: var(--text); }
+
+    th:first-child, td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: var(--card);
+      z-index: 2;
+      border-right: 1px solid var(--border);
+    }
+
+    th:first-child { background: #10141e; z-index: 3; }
+
+    tbody tr { cursor: pointer; }
+    tbody tr:hover td { background: var(--card-hover); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .cell-price {
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .cell-pct {
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .cell-date {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* 상태 메시지 */
+    .status-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+
+    /* 상세 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 960px;
+      padding: 18px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .modal-info {
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 22px;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .detail-canvas {
+      width: 100%;
+      height: 430px;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 14px 10px 40px; }
+      .grid { grid-template-columns: 1fr; }
+      .detail-canvas { height: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-area">
+        <h1>시장의 온도 (Market Temperature)</h1>
+        <div class="subtitle">글로벌 핵심 11개 ETF · 6개월 일봉 흐름 및 최근 5영업일 등락률</div>
+      </div>
+      <div class="controls">
+        <span class="badge" id="updatedAt">업데이트 확인 중...</span>
+        <button class="btn" id="colorToggleBtn">색상: 한국식 (상승 빨강)</button>
+      </div>
+    </header>
+
+    <div class="summary-bar" id="summaryBar"></div>
+
+    <div id="errorBox" class="status-box" style="display:none;"></div>
+
+    <div class="section-title">
+      <span>6개월 일봉 차트 (카드를 누르면 상세·RSI 차트 확대)</span>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--ma20)"></span> MA20</span>
+        <span><span class="dot" style="background:var(--ma60)"></span> MA60</span>
+        <span><span class="dot" style="background:#34d399"></span> RSI 30 이하(과매도)</span>
+      </div>
+    </div>
+    <div class="grid" id="chartGrid"></div>
+
+    <div class="section-title">
+      <span>최근 5영업일 주가 및 등락률 (열 제목 클릭 시 정렬)</span>
+      <span style="font-size:0.78rem;color:var(--muted);">*각 시장(한국/미국)의 최근 5거래일 기준</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="name">종목명</th>
+            <th>4거래일 전</th>
+            <th>3거래일 전</th>
+            <th>2거래일 전</th>
+            <th>1거래일 전</th>
+            <th data-sort="lastPct">최근 종가 ▾</th>
+            <th data-sort="cum5">5일 누적 ▾</th>
+            <th data-sort="rsi">RSI(14) ▾</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 상세 차트 모달 -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <strong id="modalTitle" style="font-size:1.1rem;"></strong>
+          <span id="modalPrice" style="margin-left:10px;font-weight:700;"></span>
+        </div>
+        <button class="btn" id="modalCloseBtn">닫기 ✕</button>
+      </div>
+      <div class="modal-info" id="modalInfo">차트 위에 마우스나 손가락을 올리면 일자별 시가·고가·저가·종가·RSI가 표시됩니다.</div>
+      <canvas class="detail-canvas" id="detailCanvas"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const ORDER = [
+      "SOXX", "QQQ", "IBIT", "ETHA", "GLD",
+      "069500.KS", "229200.KS", "TLT", "SLV", "USO", "EWY"
+    ];
+
+    let appData = null;
+    let processedList = [];
+    let sortKey = null;
+    let sortAsc = false;
+    let activeModalAsset = null;
+
+    function getThemeColors() {
+      const style = getComputedStyle(document.body);
+      return {
+        up: style.getPropertyValue("--up").trim(),
+        down: style.getPropertyValue("--down").trim(),
+        upBg: style.getPropertyValue("--up-bg").trim(),
+        downBg: style.getPropertyValue("--down-bg").trim(),
+        ma20: style.getPropertyValue("--ma20").trim(),
+        ma60: style.getPropertyValue("--ma60").trim(),
+        border: style.getPropertyValue("--border").trim(),
+        muted: style.getPropertyValue("--muted").trim(),
+        text: style.getPropertyValue("--text").trim()
+      };
+    }
+
+    function formatPrice(val, currency) {
+      if (val == null || isNaN(val)) return "-";
+      if (currency === "KRW") {
+        return Math.round(val).toLocaleString("ko-KR") + "원";
+      }
+      return "$" + Number(val).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatPct(val) {
+      if (val == null || isNaN(val)) return "-";
+      const sign = val > 0 ? "+" : "";
+      return `${sign}${val.toFixed(2)}%`;
+    }
+
+    function pctClass(val) {
+      if (val > 0) return "up";
+      if (val < 0) return "down";
+      return "flat";
+    }
+
+    function calcSMA(candles, period) {
+      return candles.map((_, idx) => {
+        if (idx < period - 1) return null;
+        let sum = 0;
+        for (let i = idx - period + 1; i <= idx; i++) sum += candles[i].close;
+        return sum / period;
+      });
+    }
+
+    function calcRSI(candles, period = 14) {
+      const rsi = new Array(candles.length).fill(null);
+      if (candles.length <= period) return rsi;
+
+      let gains = 0, losses = 0;
+      for (let i = 1; i <= period; i++) {
+        const diff = candles[i].close - candles[i - 1].close;
+        if (diff >= 0) gains += diff;
+        else losses -= diff;
+      }
+
+      let avgGain = gains / period;
+      let avgLoss = losses / period;
+      rsi[period] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
+
+      for (let i = period + 1; i < candles.length; i++) {
+        const diff = candles[i].close - candles[i - 1].close;
+        const gain = diff > 0 ? diff : 0;
+        const loss = diff < 0 ? -diff : 0;
+        avgGain = (avgGain * (period - 1) + gain) / period;
+        avgLoss = (avgLoss * (period - 1) + loss) / period;
+        rsi[i] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
+      }
+      return rsi;
+    }
+
+    function drawMiniChart(canvas, asset) {
+      const colors = getThemeColors();
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const candles = asset.candles;
+      if (!candles.length) return;
+
+      const pad = { top: 8, bottom: 18, left: 4, right: 4 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      let minP = Infinity, maxP = -Infinity;
+      candles.forEach(c => {
+        if (c.low < minP) minP = c.low;
+        if (c.high > maxP) maxP = c.high;
+      });
+      const range = (maxP - minP) || 1;
+      const yOf = p => pad.top + ((maxP - p) / range) * plotH;
+      const step = plotW / candles.length;
+      const bodyW = Math.max(1.5, step * 0.62);
+
+      // 가로 그리드
+      ctx.strokeStyle = colors.border;
+      ctx.lineWidth = 0.5;
+      for (let i = 0; i <= 2; i++) {
+        const y = pad.top + (plotH / 2) * i;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+      }
+
+      // 캔들
+      candles.forEach((c, i) => {
+        const x = pad.left + i * step + step / 2;
+        const isUp = c.close >= c.open;
+        ctx.strokeStyle = isUp ? colors.up : colors.down;
+        ctx.fillStyle = isUp ? colors.up : colors.down;
+
+        ctx.beginPath();
+        ctx.moveTo(x, yOf(c.high));
+        ctx.lineTo(x, yOf(c.low));
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const yOpen = yOf(c.open);
+        const yClose = yOf(c.close);
+        const top = Math.min(yOpen, yClose);
+        const bh = Math.max(1, Math.abs(yClose - yOpen));
+        ctx.fillRect(x - bodyW / 2, top, bodyW, bh);
+      });
+
+      // 이동평균선 그리기
+      const drawLine = (arr, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        let started = false;
+        arr.forEach((val, i) => {
+          if (val == null) return;
+          const x = pad.left + i * step + step / 2;
+          const y = yOf(val);
+          if (!started) { ctx.moveTo(x, y); started = true; }
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+      drawLine(asset.ma20, colors.ma20);
+      drawLine(asset.ma60, colors.ma60);
+
+      // 하단 시작/끝 날짜
+      ctx.fillStyle = colors.muted;
+      ctx.font = "10px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(candles[0].date.slice(2), pad.left, h - 3);
+      ctx.textAlign = "right";
+      ctx.fillText(candles[candles.length - 1].date.slice(2), w - pad.right, h - 3);
+    }
+
+    function drawDetailChart(asset, hoverIdx = -1) {
+      const canvas = document.getElementById("detailCanvas");
+      const colors = getThemeColors();
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const candles = asset.candles;
+      if (!candles.length) return;
+
+      const pad = { top: 12, left: 8, right: 64, bottom: 20 };
+      const plotW = w - pad.left - pad.right;
+      const priceH = (h - pad.top - pad.bottom) * 0.64;
+      const volTop = pad.top + priceH + 8;
+      const volH = (h - pad.top - pad.bottom) * 0.12;
+      const rsiTop = volTop + volH + 12;
+      const rsiH = (h - pad.top - pad.bottom) * 0.20;
+
+      let minP = Infinity, maxP = -Infinity, maxV = 0;
+      candles.forEach(c => {
+        if (c.low < minP) minP = c.low;
+        if (c.high > maxP) maxP = c.high;
+        if (c.volume > maxV) maxV = c.volume;
+      });
+      const range = (maxP - minP) || 1;
+      const yPrice = p => pad.top + ((maxP - p) / range) * priceH;
+      const step = plotW / candles.length;
+      const bodyW = Math.max(2, step * 0.65);
+
+      // 가격 그리드 & 우측 라벨
+      ctx.strokeStyle = colors.border;
+      ctx.fillStyle = colors.muted;
+      ctx.font = "11px sans-serif";
+      ctx.textAlign = "left";
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (priceH / 4) * i;
+        const pVal = maxP - (range / 4) * i;
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        const label = asset.currency === "KRW"
+          ? Math.round(pVal).toLocaleString("ko-KR")
+          : pVal.toFixed(2);
+        ctx.fillText(label, w - pad.right + 6, y + 4);
+      }
+
+      // 캔들 + 거래량
+      candles.forEach((c, i) => {
+        const x = pad.left + i * step + step / 2;
+        const isUp = c.close >= c.open;
+        ctx.strokeStyle = isUp ? colors.up : colors.down;
+        ctx.fillStyle = isUp ? colors.up : colors.down;
+
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, yPrice(c.high));
+        ctx.lineTo(x, yPrice(c.low));
+        ctx.stroke();
+
+        const yO = yPrice(c.open);
+        const yC = yPrice(c.close);
+        ctx.fillRect(x - bodyW / 2, Math.min(yO, yC), bodyW, Math.max(1.2, Math.abs(yC - yO)));
+
+        // 거래량 바
+        if (maxV > 0) {
+          const vh = (c.volume / maxV) * volH;
+          ctx.globalAlpha = 0.45;
+          ctx.fillRect(x - bodyW / 2, volTop + volH - vh, bodyW, vh);
+          ctx.globalAlpha = 1;
+        }
+      });
+
+      // MA20, MA60
+      const drawMA = (arr, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        let started = false;
+        arr.forEach((v, i) => {
+          if (v == null) return;
+          const x = pad.left + i * step + step / 2;
+          const y = yPrice(v);
+          if (!started) { ctx.moveTo(x, y); started = true; }
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+      drawMA(asset.ma20, colors.ma20);
+      drawMA(asset.ma60, colors.ma60);
+
+      // RSI 영역 (30 / 70 기준선)
+      const yRsi = v => rsiTop + ((100 - v) / 100) * rsiH;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = colors.border;
+      [70, 30].forEach(level => {
+        const y = yRsi(level);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        ctx.fillStyle = colors.muted;
+        ctx.fillText(String(level), w - pad.right + 6, y + 4);
+      });
+      ctx.restore();
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      let rStart = false;
+      asset.rsiArr.forEach((v, i) => {
+        if (v == null) return;
+        const x = pad.left + i * step + step / 2;
+        const y = yRsi(v);
+        if (!rStart) { ctx.moveTo(x, y); rStart = true; }
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // 크로스헤어
+      if (hoverIdx >= 0 && hoverIdx < candles.length) {
+        const x = pad.left + hoverIdx * step + step / 2;
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = colors.muted;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, h - pad.bottom);
+        ctx.stroke();
+        ctx.restore();
+
+        const c = candles[hoverIdx];
+        const r = asset.rsiArr[hoverIdx];
+        document.getElementById("modalInfo").innerHTML =
+          `<strong>${c.date}</strong> · 시가 ${formatPrice(c.open, asset.currency)} · 고가 ${formatPrice(c.high, asset.currency)} · 저가 ${formatPrice(c.low, asset.currency)} · 종가 <strong>${formatPrice(c.close, asset.currency)}</strong> (<span class="${pctClass(c.changePct)}">${formatPct(c.changePct)}</span>) · RSI(14): <strong>${r != null ? r.toFixed(1) : "-"}</strong>`;
+      }
+    }
+
+    function openModal(asset) {
+      activeModalAsset = asset;
+      document.getElementById("modalTitle").textContent = asset.name;
+      document.getElementById("modalPrice").innerHTML =
+        `${formatPrice(asset.last.close, asset.currency)} <span class="${pctClass(asset.last.changePct)}">(${formatPct(asset.last.changePct)})</span>`;
+      document.getElementById("modalInfo").textContent =
+        "차트 위에 마우스나 손가락을 올리면 일자별 시가·고가·저가·종가·RSI가 표시됩니다.";
+      document.getElementById("modalBackdrop").classList.add("open");
+      requestAnimationFrame(() => drawDetailChart(asset));
+    }
+
+    function renderSummary() {
+      const upCount = processedList.filter(a => a.last.changePct > 0).length;
+      const downCount = processedList.filter(a => a.last.changePct < 0).length;
+      const oversold = processedList.filter(a => a.lastRsi != null && a.lastRsi <= 30);
+
+      const bar = document.getElementById("summaryBar");
+      bar.innerHTML = `
+        <div class="summary-chip">전체 <strong>${processedList.length}개</strong></div>
+        <div class="summary-chip"><span class="dot" style="background:var(--up)"></span>상승 <strong class="up">${upCount}</strong></div>
+        <div class="summary-chip"><span class="dot" style="background:var(--down)"></span>하락 <strong class="down">${downCount}</strong></div>
+        <div class="summary-chip">
+          <span class="dot" style="background:#34d399"></span>
+          일봉 과매도(RSI≤30): <strong>${oversold.length ? oversold.map(o => o.symbol).join(", ") : "없음"}</strong>
+        </div>
+      `;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("chartGrid");
+      grid.innerHTML = "";
+
+      processedList.forEach(asset => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.onclick = () => openModal(asset);
+
+        let rsiClass = "";
+        if (asset.lastRsi != null) {
+          if (asset.lastRsi <= 30) rsiClass = "oversold";
+          else if (asset.lastRsi >= 70) rsiClass = "overbought";
+        }
+
+        card.innerHTML = `
+          <div class="card-header">
+            <div>
+              <div class="ticker-name">${asset.name}</div>
+              <div class="ticker-sub">
+                ${asset.symbol} · ${asset.last.date}
+                <span class="rsi-tag ${rsiClass}">RSI ${asset.lastRsi != null ? asset.lastRsi.toFixed(1) : "-"}</span>
+              </div>
+            </div>
+            <div class="price-box">
+              <div class="price">${formatPrice(asset.last.close, asset.currency)}</div>
+              <div class="change ${pctClass(asset.last.changePct)}">${formatPct(asset.last.changePct)}</div>
+            </div>
+          </div>
+          <canvas class="mini-canvas"></canvas>
+        `;
+
+        grid.appendChild(card);
+        const canvas = card.querySelector("canvas");
+        requestAnimationFrame(() => drawMiniChart(canvas, asset));
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tableBody");
+      const colors = getThemeColors();
+      let list = [...processedList];
+
+      if (sortKey) {
+        list.sort((a, b) => {
+          let va, vb;
+          if (sortKey === "name") {
+            return sortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
+          } else if (sortKey === "lastPct") {
+            va = a.last.changePct; vb = b.last.changePct;
+          } else if (sortKey === "cum5") {
+            va = a.cum5; vb = b.cum5;
+          } else if (sortKey === "rsi") {
+            va = a.lastRsi ?? 50; vb = b.lastRsi ?? 50;
+          }
+          return sortAsc ? va - vb : vb - va;
+        });
+      }
+
+      tbody.innerHTML = "";
+      list.forEach(asset => {
+        const tr = document.createElement("tr");
+        tr.onclick = () => openModal(asset);
+
+        const last5 = asset.candles.slice(-5);
+        while (last5.length < 5) last5.unshift(null);
+
+        const cellsHtml = last5.map(c => {
+          if (!c) return `<td>-</td>`;
+          const bg = c.changePct > 0 ? colors.upBg : (c.changePct < 0 ? colors.downBg : "transparent");
+          const alpha = Math.min(1, Math.abs(c.changePct) / 4);
+          const cellStyle = c.changePct !== 0
+            ? `background:${c.changePct > 0
+                ? (document.body.classList.contains("us-colors")
+                    ? `rgba(34,197,94,${(0.06 + alpha * 0.22).toFixed(2)})`
+                    : `rgba(239,68,68,${(0.06 + alpha * 0.22).toFixed(2)})`)
+                : (document.body.classList.contains("us-colors")
+                    ? `rgba(239,68,68,${(0.06 + alpha * 0.22).toFixed(2)})`
+                    : `rgba(59,130,246,${(0.06 + alpha * 0.22).toFixed(2)})`)}`
+            : "";
+
+          return `
+            <td style="${cellStyle}">
+              <div class="cell-price">${formatPrice(c.close, asset.currency)}</div>
+              <div class="cell-pct ${pctClass(c.changePct)}">${formatPct(c.changePct)}</div>
+              <div class="cell-date">${c.date.slice(5)}</div>
+            </td>
+          `;
+        }).join("");
+
+        tr.innerHTML = `
+          <td>
+            <div style="font-weight:700;">${asset.name}</div>
+            <div style="font-size:0.75rem;color:var(--muted);">${asset.symbol}</div>
+          </td>
+          ${cellsHtml}
+          <td class="${pctClass(asset.cum5)}" style="font-weight:700;">${formatPct(asset.cum5)}</td>
+          <td style="font-weight:600;color:${asset.lastRsi <= 30 ? "#34d399" : "var(--text)"}">
+            ${asset.lastRsi != null ? asset.lastRsi.toFixed(1) : "-"}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderGrid();
+      renderTable();
+      if (activeModalAsset) drawDetailChart(activeModalAsset);
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        appData = await res.json();
+
+        document.getElementById("updatedAt").textContent =
+          "업데이트: " + (appData.updated_at || "알 수 없음");
+
+        processedList = ORDER
+          .filter(sym => appData.assets && appData.assets[sym] && appData.assets[sym].candles.length > 0)
+          .map(sym => {
+            const raw = appData.assets[sym];
+            const candles = raw.candles;
+            const ma20 = calcSMA(candles, 20);
+            const ma60 = calcSMA(candles, 60);
+            const rsiArr = calcRSI(candles, 14);
+            const last = candles[candles.length - 1];
+            const baseIdx = Math.max(0, candles.length - 6);
+            const cum5 = ((last.close - candles[baseIdx].close) / candles[baseIdx].close) * 100;
+
+            return {
+              symbol: sym,
+              name: raw.name,
+              currency: raw.currency,
+              candles,
+              ma20,
+              ma60,
+              rsiArr,
+              last,
+              lastRsi: rsiArr[rsiArr.length - 1],
+              cum5
+            };
+          });
+
+        if (processedList.length === 0) {
+          throw new Error("수집된 종목 데이터가 없습니다.");
+        }
+
+        renderAll();
+      } catch (err) {
+        const box = document.getElementById("errorBox");
+        box.style.display = "block";
+        box.innerHTML = `
+          <strong style="color:var(--text);font-size:1rem;">data.json 파일을 아직 불러오지 못했습니다.</strong><br/><br/>
+          GitHub 저장소 상단 <strong>[Actions]</strong> 탭 → <strong>Update Market Temperature Data</strong> → <strong>[Run workflow]</strong>를 먼저 1회 실행해 <code>data.json</code>을 생성해 주세요.<br/>
+          <span style="font-size:0.8rem;display:block;margin-top:10px;">(오류 내용: ${err.message})</span>
+        `;
+      }
+    }
+
+    // 이벤트 연결
+    document.getElementById("colorToggleBtn").addEventListener("click", (e) => {
+      document.body.classList.toggle("us-colors");
+      const isUS = document.body.classList.contains("us-colors");
+      e.target.textContent = isUS ? "색상: 미국식 (상승 초록)" : "색상: 한국식 (상승 빨강)";
+      if (processedList.length) renderAll();
+    });
+
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortAsc = !sortAsc;
+        else { sortKey = key; sortAsc = false; }
+        renderTable();
+      });
+    });
+
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    document.getElementById("modalCloseBtn").addEventListener("click", () => {
+      modalBackdrop.classList.remove("open");
+      activeModalAsset = null;
+    });
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) {
+        modalBackdrop.classList.remove("open");
+        activeModalAsset = null;
+      }
+    });
+
+    // 상세 차트 크로스헤어 (PC 마우스 + 모바일 터치)
+    const detailCanvas = document.getElementById("detailCanvas");
+    function handlePointer(clientX) {
+      if (!activeModalAsset) return;
+      const rect = detailCanvas.getBoundingClientRect();
+      const x = clientX - rect.left - 8;
+      const plotW = rect.width - 72;
+      const idx = Math.floor((x / plotW) * activeModalAsset.candles.length);
+      if (idx >= 0 && idx < activeModalAsset.candles.length) {
+        drawDetailChart(activeModalAsset, idx);
+      }
+    }
+    detailCanvas.addEventListener("mousemove", e => handlePointer(e.clientX));
+    detailCanvas.addEventListener("touchmove", e => {
+      if (e.touches.length) handlePointer(e.touches[0].clientX);
+    }, { passive: true });
+
+    window.addEventListener("resize", () => {
+      if (processedList.length) renderAll();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
