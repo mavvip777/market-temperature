@@ -1,5 +1,28 @@
 {
-  "updated_at": "2026-12-25 20:56 KST",
+  "updated_at": "2026-12-26 05:16 KST",
+  "macro": {
+    "VIX": {
+      "name": "VIX 공포지수",
+      "unit": "",
+      "value": 14.82,
+      "changePct": -5.48,
+      "date": "2026-12-24"
+    },
+    "US10Y": {
+      "name": "미 국채 10년물",
+      "unit": "%",
+      "value": 5.03,
+      "changePct": 0.0,
+      "date": "2026-12-24"
+    },
+    "USDKRW": {
+      "name": "원/달러 환율",
+      "unit": "원",
+      "value": 1332.86,
+      "changePct": -0.25,
+      "date": "2026-12-25"
+    }
+  },
   "assets": {
     "SOXX": {
       "name": "SOXX (미국 반도체)",
