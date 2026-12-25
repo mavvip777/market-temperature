@@ -18,6 +18,8 @@
       --down-bg: rgba(59, 130, 246, 0.14);
       --ma20: #f59e0b;
       --ma60: #a855f7;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
     }
 
     body.us-colors {
@@ -69,7 +71,7 @@
     .controls {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -90,10 +92,27 @@
       border-radius: 8px;
       font-size: 0.82rem;
       cursor: pointer;
-      transition: background 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s;
     }
 
-    .btn:hover { background: var(--card-hover); }
+    .btn:hover { background: var(--card-hover); border-color: #3b4764; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
 
     /* 요약 바 */
     .summary-bar {
@@ -368,7 +387,9 @@
       </div>
       <div class="controls">
         <span class="badge" id="updatedAt">업데이트 확인 중...</span>
-        <button class="btn" id="colorToggleBtn">색상: 한국식 (상승 빨강)</button>
+        <button class="btn" id="refreshBtn">🔄 화면 새로고침</button>
+        <a class="btn btn-primary" id="actionsLink" href="#" target="_blank" rel="noopener noreferrer">⚡ 데이터 갱신 (Actions)</a>
+        <button class="btn" id="colorToggleBtn">색상: 한국식</button>
       </div>
     </header>
 
@@ -435,6 +456,23 @@
     let sortKey = null;
     let sortAsc = false;
     let activeModalAsset = null;
+
+    // GitHub Pages 주소에서 본인 아이디와 저장소명 자동 추출하여 Actions 링크 연결
+    function setupActionsLink() {
+      const linkEl = document.getElementById("actionsLink");
+      const host = window.location.hostname;
+      const pathParts = window.location.pathname.split("/").filter(Boolean);
+
+      if (host.endsWith(".github.io") && pathParts.length > 0) {
+        const user = host.replace(".github.io", "");
+        const repo = pathParts[0];
+        linkEl.href = `https://github.com/${user}/${repo}/actions/workflows/update_data.yml`;
+      } else {
+        // 로컬이나 기타 도메인에서 열었을 경우 기본 안내
+        linkEl.href = "https://github.com";
+        linkEl.title = "GitHub Pages 주소로 접속하면 본인 저장소의 Actions로 자동 연결됩니다.";
+      }
+    }
 
     function getThemeColors() {
       const style = getComputedStyle(document.body);
@@ -537,7 +575,6 @@
       const step = plotW / candles.length;
       const bodyW = Math.max(1.5, step * 0.62);
 
-      // 가로 그리드
       ctx.strokeStyle = colors.border;
       ctx.lineWidth = 0.5;
       for (let i = 0; i <= 2; i++) {
@@ -548,7 +585,6 @@
         ctx.stroke();
       }
 
-      // 캔들
       candles.forEach((c, i) => {
         const x = pad.left + i * step + step / 2;
         const isUp = c.close >= c.open;
@@ -568,7 +604,6 @@
         ctx.fillRect(x - bodyW / 2, top, bodyW, bh);
       });
 
-      // 이동평균선 그리기
       const drawLine = (arr, color) => {
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.2;
@@ -586,7 +621,6 @@
       drawLine(asset.ma20, colors.ma20);
       drawLine(asset.ma60, colors.ma60);
 
-      // 하단 시작/끝 날짜
       ctx.fillStyle = colors.muted;
       ctx.font = "10px sans-serif";
       ctx.textAlign = "left";
@@ -629,7 +663,6 @@
       const step = plotW / candles.length;
       const bodyW = Math.max(2, step * 0.65);
 
-      // 가격 그리드 & 우측 라벨
       ctx.strokeStyle = colors.border;
       ctx.fillStyle = colors.muted;
       ctx.font = "11px sans-serif";
@@ -648,7 +681,6 @@
         ctx.fillText(label, w - pad.right + 6, y + 4);
       }
 
-      // 캔들 + 거래량
       candles.forEach((c, i) => {
         const x = pad.left + i * step + step / 2;
         const isUp = c.close >= c.open;
@@ -665,7 +697,6 @@
         const yC = yPrice(c.close);
         ctx.fillRect(x - bodyW / 2, Math.min(yO, yC), bodyW, Math.max(1.2, Math.abs(yC - yO)));
 
-        // 거래량 바
         if (maxV > 0) {
           const vh = (c.volume / maxV) * volH;
           ctx.globalAlpha = 0.45;
@@ -674,7 +705,6 @@
         }
       });
 
-      // MA20, MA60
       const drawMA = (arr, color) => {
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.4;
@@ -692,7 +722,6 @@
       drawMA(asset.ma20, colors.ma20);
       drawMA(asset.ma60, colors.ma60);
 
-      // RSI 영역 (30 / 70 기준선)
       const yRsi = v => rsiTop + ((100 - v) / 100) * rsiH;
       ctx.save();
       ctx.setLineDash([4, 4]);
@@ -721,7 +750,6 @@
       });
       ctx.stroke();
 
-      // 크로스헤어
       if (hoverIdx >= 0 && hoverIdx < candles.length) {
         const x = pad.left + hoverIdx * step + step / 2;
         ctx.save();
@@ -809,7 +837,6 @@
 
     function renderTable() {
       const tbody = document.getElementById("tableBody");
-      const colors = getThemeColors();
       let list = [...processedList];
 
       if (sortKey) {
@@ -838,7 +865,6 @@
 
         const cellsHtml = last5.map(c => {
           if (!c) return `<td>-</td>`;
-          const bg = c.changePct > 0 ? colors.upBg : (c.changePct < 0 ? colors.downBg : "transparent");
           const alpha = Math.min(1, Math.abs(c.changePct) / 4);
           const cellStyle = c.changePct !== 0
             ? `background:${c.changePct > 0
@@ -882,8 +908,14 @@
     }
 
     async function loadData() {
+      const refreshBtn = document.getElementById("refreshBtn");
+      const errorBox = document.getElementById("errorBox");
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "⏳ 불러오는 중...";
+      errorBox.style.display = "none";
+
       try {
-        const res = await fetch(`./data.json?t=${Date.now()}`);
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         appData = await res.json();
 
@@ -922,21 +954,25 @@
 
         renderAll();
       } catch (err) {
-        const box = document.getElementById("errorBox");
-        box.style.display = "block";
-        box.innerHTML = `
+        errorBox.style.display = "block";
+        errorBox.innerHTML = `
           <strong style="color:var(--text);font-size:1rem;">data.json 파일을 아직 불러오지 못했습니다.</strong><br/><br/>
-          GitHub 저장소 상단 <strong>[Actions]</strong> 탭 → <strong>Update Market Temperature Data</strong> → <strong>[Run workflow]</strong>를 먼저 1회 실행해 <code>data.json</code>을 생성해 주세요.<br/>
+          우측 상단 <strong>[⚡ 데이터 갱신 (Actions)]</strong> 버튼을 눌러 <strong>[Run workflow]</strong>를 1회 실행한 뒤, 1분 후 <strong>[🔄 화면 새로고침]</strong>을 눌러주세요.<br/>
           <span style="font-size:0.8rem;display:block;margin-top:10px;">(오류 내용: ${err.message})</span>
         `;
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = "🔄 화면 새로고침";
       }
     }
 
     // 이벤트 연결
+    document.getElementById("refreshBtn").addEventListener("click", loadData);
+
     document.getElementById("colorToggleBtn").addEventListener("click", (e) => {
       document.body.classList.toggle("us-colors");
       const isUS = document.body.classList.contains("us-colors");
-      e.target.textContent = isUS ? "색상: 미국식 (상승 초록)" : "색상: 한국식 (상승 빨강)";
+      e.target.textContent = isUS ? "색상: 미국식" : "색상: 한국식";
       if (processedList.length) renderAll();
     });
 
@@ -961,7 +997,6 @@
       }
     });
 
-    // 상세 차트 크로스헤어 (PC 마우스 + 모바일 터치)
     const detailCanvas = document.getElementById("detailCanvas");
     function handlePointer(clientX) {
       if (!activeModalAsset) return;
@@ -982,6 +1017,7 @@
       if (processedList.length) renderAll();
     });
 
+    setupActionsLink();
     loadData();
   </script>
 </body>
