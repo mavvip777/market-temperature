@@ -1,25 +1,25 @@
 {
-  "updated_at": "2026-12-31 16:57 KST",
+  "updated_at": "2027-01-01 07:27 KST",
   "macro": {
     "VIX": {
       "name": "VIX 공포지수",
       "unit": "",
-      "value": 16.82,
-      "changePct": 8.17,
-      "date": "2026-12-30"
+      "value": 17.69,
+      "changePct": 5.17,
+      "date": "2026-12-31"
     },
     "US10Y": {
       "name": "미 국채 10년물",
       "unit": "%",
-      "value": 5.06,
-      "changePct": 0.0,
-      "date": "2026-12-30"
+      "value": 5.2,
+      "changePct": 2.77,
+      "date": "2026-12-31"
     },
     "USDKRW": {
       "name": "원/달러 환율",
       "unit": "원",
-      "value": 1329.04,
-      "changePct": -0.11,
+      "value": 1331.0,
+      "changePct": 0.03,
       "date": "2026-12-31"
     }
   },
@@ -29,22 +29,13 @@
       "currency": "USD",
       "candles": [
         {
-          "date": "2026-06-30",
-          "open": 204.93,
-          "high": 214.51,
-          "low": 204.93,
-          "close": 213.12,
-          "volume": 30337800,
-          "changePct": 0.0
-        },
-        {
           "date": "2026-07-01",
           "open": 205.16,
           "high": 207.18,
           "low": 198.86,
           "close": 199.46,
           "volume": 29949000,
-          "changePct": -6.41
+          "changePct": 0.0
         },
         {
           "date": "2026-07-02",
@@ -1177,8 +1168,17 @@
           "high": 141.27,
           "low": 136.73,
           "close": 137.82,
-          "volume": 17101300,
+          "volume": 17140900,
           "changePct": -1.54
+        },
+        {
+          "date": "2026-12-31",
+          "open": 136.91,
+          "high": 137.82,
+          "low": 134.35,
+          "close": 135.67,
+          "volume": 19026084,
+          "changePct": -1.56
         }
       ]
     },
@@ -1187,22 +1187,13 @@
       "currency": "USD",
       "candles": [
         {
-          "date": "2026-06-30",
-          "open": 722.17,
-          "high": 735.57,
-          "low": 721.9,
-          "close": 734.35,
-          "volume": 42121800,
-          "changePct": 0.0
-        },
-        {
           "date": "2026-07-01",
           "open": 727.16,
           "high": 729.88,
           "low": 722.58,
           "close": 723.15,
           "volume": 40803800,
-          "changePct": -1.53
+          "changePct": 0.0
         },
         {
           "date": "2026-07-02",
@@ -2335,8 +2326,17 @@
           "high": 677.92,
           "low": 665.42,
           "close": 669.63,
-          "volume": 29927100,
+          "volume": 30053700,
           "changePct": -0.75
+        },
+        {
+          "date": "2026-12-31",
+          "open": 668.35,
+          "high": 669.53,
+          "low": 656.97,
+          "close": 662.52,
+          "volume": 33883396,
+          "changePct": -1.06
         }
       ]
     },
@@ -2345,22 +2345,13 @@
       "currency": "USD",
       "candles": [
         {
-          "date": "2026-06-30",
-          "open": 33.08,
-          "high": 33.5,
-          "low": 32.88,
-          "close": 33.29,
-          "volume": 59015100,
-          "changePct": 0.0
-        },
-        {
           "date": "2026-07-01",
           "open": 33.28,
           "high": 34.26,
           "low": 33.14,
           "close": 34.0,
           "volume": 54454400,
-          "changePct": 2.13
+          "changePct": 0.0
         },
         {
           "date": "2026-07-02",
@@ -3493,8 +3484,17 @@
           "high": 27.83,
           "low": 27.23,
           "close": 27.3,
-          "volume": 42370500,
+          "volume": 45107800,
           "changePct": 0.7
+        },
+        {
+          "date": "2026-12-31",
+          "open": 28.71,
+          "high": 28.98,
+          "low": 27.62,
+          "close": 27.86,
+          "volume": 59510718,
+          "changePct": 2.05
         }
       ]
     },
@@ -3503,22 +3503,13 @@
       "currency": "USD",
       "candles": [
         {
-          "date": "2026-06-30",
-          "open": 35.28,
-          "high": 35.76,
-          "low": 35.01,
-          "close": 35.67,
-          "volume": 8166500,
-          "changePct": 0.0
-        },
-        {
           "date": "2026-07-01",
           "open": 35.67,
           "high": 36.88,
           "low": 35.49,
           "close": 36.57,
           "volume": 10701867,
-          "changePct": 2.52
+          "changePct": 0.0
         },
         {
           "date": "2026-07-02",
@@ -4651,8 +4642,17 @@
           "high": 35.96,
           "low": 35.01,
           "close": 35.21,
-          "volume": 7390500,
+          "volume": 8606500,
           "changePct": 1.62
+        },
+        {
+          "date": "2026-12-31",
+          "open": 37.1,
+          "high": 37.31,
+          "low": 35.62,
+          "close": 35.85,
+          "volume": 11111478,
+          "changePct": 1.82
         }
       ]
     },
@@ -4661,22 +4661,13 @@
       "currency": "USD",
       "candles": [
         {
-          "date": "2026-06-30",
-          "open": 369.22,
-          "high": 372.83,
-          "low": 368.26,
-          "close": 368.38,
-          "volume": 5302100,
-          "changePct": 0.0
-        },
-        {
           "date": "2026-07-01",
           "open": 371.21,
           "high": 377.78,
           "low": 370.21,
           "close": 370.6,
           "volume": 9058300,
-          "changePct": 0.6
+          "changePct": 0.0
         },
         {
           "date": "2026-07-02",
@@ -5809,8 +5800,17 @@
           "high": 325.73,
           "low": 321.58,
           "close": 322.23,
-          "volume": 6251600,
+          "volume": 6293100,
           "changePct": -0.62
+        },
+        {
+          "date": "2026-12-31",
+          "open": 327.99,
+          "high": 329.07,
+          "low": 326.47,
+          "close": 326.88,
+          "volume": 6111745,
+          "changePct": 1.44
         }
       ]
     },
@@ -8081,22 +8081,13 @@
       "currency": "USD",
       "candles": [
         {
-          "date": "2026-06-30",
-          "open": 84.76,
-          "high": 84.79,
-          "low": 84.01,
-          "close": 84.05,
-          "volume": 31079500,
-          "changePct": 0.0
-        },
-        {
           "date": "2026-07-01",
           "open": 83.44,
           "high": 83.75,
           "low": 83.39,
           "close": 83.48,
           "volume": 28109800,
-          "changePct": -0.68
+          "changePct": 0.0
         },
         {
           "date": "2026-07-02",
@@ -9229,8 +9220,17 @@
           "high": 79.44,
           "low": 79.14,
           "close": 79.17,
-          "volume": 25133800,
+          "volume": 25226600,
           "changePct": -0.35
+        },
+        {
+          "date": "2026-12-31",
+          "open": 78.25,
+          "high": 78.39,
+          "low": 77.79,
+          "close": 77.79,
+          "volume": 55385834,
+          "changePct": -1.74
         }
       ]
     },
@@ -9239,22 +9239,13 @@
       "currency": "USD",
       "candles": [
         {
-          "date": "2026-06-30",
-          "open": 53.33,
-          "high": 54.65,
-          "low": 53.19,
-          "close": 53.47,
-          "volume": 15720000,
-          "changePct": 0.0
-        },
-        {
           "date": "2026-07-01",
           "open": 53.33,
           "high": 55.16,
           "low": 53.23,
           "close": 53.58,
           "volume": 16209100,
-          "changePct": 0.21
+          "changePct": 0.0
         },
         {
           "date": "2026-07-02",
@@ -10387,8 +10378,17 @@
           "high": 37.29,
           "low": 36.29,
           "close": 36.42,
-          "volume": 17609100,
+          "volume": 17666700,
           "changePct": -1.78
+        },
+        {
+          "date": "2026-12-31",
+          "open": 38.74,
+          "high": 38.97,
+          "low": 37.99,
+          "close": 38.03,
+          "volume": 24373514,
+          "changePct": 4.42
         }
       ]
     },
@@ -10397,22 +10397,13 @@
       "currency": "USD",
       "candles": [
         {
-          "date": "2026-06-30",
-          "open": 108.15,
-          "high": 108.15,
-          "low": 105.12,
-          "close": 106.44,
-          "volume": 3736500,
-          "changePct": 0.0
-        },
-        {
           "date": "2026-07-01",
           "open": 104.55,
           "high": 105.0,
           "low": 103.15,
           "close": 103.27,
           "volume": 3111300,
-          "changePct": -2.98
+          "changePct": 0.0
         },
         {
           "date": "2026-07-02",
@@ -11545,8 +11536,17 @@
           "high": 130.7,
           "low": 128.76,
           "close": 130.31,
-          "volume": 2894400,
+          "volume": 2911400,
           "changePct": -2.12
+        },
+        {
+          "date": "2026-12-31",
+          "open": 136.17,
+          "high": 137.95,
+          "low": 135.96,
+          "close": 136.25,
+          "volume": 3884869,
+          "changePct": 4.56
         }
       ]
     },
@@ -11555,22 +11555,13 @@
       "currency": "USD",
       "candles": [
         {
-          "date": "2026-06-30",
-          "open": 174.45,
-          "high": 179.5,
-          "low": 174.23,
-          "close": 178.62,
-          "volume": 16575600,
-          "changePct": 0.0
-        },
-        {
           "date": "2026-07-01",
           "open": 167.83,
           "high": 170.0,
           "low": 163.5,
           "close": 164.11,
           "volume": 28567200,
-          "changePct": -8.12
+          "changePct": 0.0
         },
         {
           "date": "2026-07-02",
@@ -12703,8 +12694,17 @@
           "high": 126.03,
           "low": 123.42,
           "close": 123.73,
-          "volume": 9352500,
+          "volume": 9377500,
           "changePct": -0.91
+        },
+        {
+          "date": "2026-12-31",
+          "open": 124.32,
+          "high": 125.01,
+          "low": 122.53,
+          "close": 123.33,
+          "volume": 8047906,
+          "changePct": -0.32
         }
       ]
     }
